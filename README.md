@@ -33,3 +33,13 @@ If EmailJS credentials are not configured, the contact form falls back to a `mai
 - Drop engineering photos into `portfolio_mechanical/public/assets/engineering-pics/`.
 - Drop optional GLB/GLTF/OBJ models into `portfolio_mechanical/public/assets/models/`.
 - Drop video files/thumbnails into `portfolio_creative/public/assets/`.
+
+## Deploy to GitHub Pages
+
+1. In your repo, go to **Settings → Pages**.
+2. Under **Build and deployment**, select **Source: GitHub Actions**.
+3. Push any change to `main`, and the workflow in `.github/workflows/deploy.yml` will build both portfolios and deploy them.
+
+Live URLs after the first deployment:
+- `https://<your-username>.github.io/Arslan_portfolio/portfolio_mechanical/`
+- `https://<your-username>.github.io/Arslan_portfolio/portfolio_creative/`

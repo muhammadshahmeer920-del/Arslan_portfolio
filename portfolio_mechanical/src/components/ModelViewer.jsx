@@ -120,14 +120,22 @@ function LoadedModel({ url, explode, wireframe }) {
   return <primitive object={scene} ref={ref} scale={1.4} />;
 }
 
-export default function ModelViewer({ glbUrl = '/assets/models/sample_assembly.glb', explode = 0, wireframe = false, scrollY = 0 }) {
+const base = import.meta.env.BASE_URL;
+const getAssetUrl = (src) => {
+  if (!src) return src;
+  if (src.startsWith('http')) return src;
+  return src.startsWith('/') ? base + src.slice(1) : base + src;
+};
+
+export default function ModelViewer({ glbUrl = 'assets/models/sample_assembly.glb', explode = 0, wireframe = false, scrollY = 0 }) {
   const [hasModel, setHasModel] = useState(null);
+  const fullUrl = getAssetUrl(glbUrl);
 
   useEffect(() => {
-    fetch(glbUrl, { method: 'HEAD' })
+    fetch(fullUrl, { method: 'HEAD' })
       .then((res) => setHasModel(res.ok))
       .catch(() => setHasModel(false));
-  }, [glbUrl]);
+  }, [fullUrl]);
 
   if (hasModel === null) {
     return (
@@ -140,7 +148,7 @@ export default function ModelViewer({ glbUrl = '/assets/models/sample_assembly.g
   return (
     <>
       {hasModel ? (
-        <LoadedModel url={glbUrl} explode={explode} wireframe={wireframe} />
+        <LoadedModel url={fullUrl} explode={explode} wireframe={wireframe} />
       ) : (
         <ProceduralAssembly explode={explode} wireframe={wireframe} scrollY={scrollY} />
       )}

@@ -1,5 +1,12 @@
 import React, { useEffect, useState } from 'react';
 
+const base = import.meta.env.BASE_URL;
+const getAssetUrl = (src) => {
+  if (!src) return src;
+  if (src.startsWith('http')) return src;
+  return src.startsWith('/') ? base + src.slice(1) : base + src;
+};
+
 const CATEGORIES = ['All', '4K', 'Shorts/Reels', 'Motion Graphics'];
 
 const formatTitle = (name) =>
@@ -21,8 +28,8 @@ export default function MediaGallery() {
       { eager: true, query: '?url', import: 'default' }
     );
 
-    const projectUrls = Object.values(projectModules);
-    const thumbUrls = Object.values(thumbModules);
+    const projectUrls = Object.values(projectModules).map(getAssetUrl);
+    const thumbUrls = Object.values(thumbModules).map(getAssetUrl);
 
     // Pair a project video with its thumbnail where possible; otherwise show thumbnails only.
     const allMedia = thumbUrls.length

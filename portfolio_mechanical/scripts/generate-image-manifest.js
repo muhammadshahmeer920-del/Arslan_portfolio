@@ -11,7 +11,7 @@ const entries = fs.existsSync(imageDir)
       .filter((file) => allowed.has(path.extname(file)))
       .map((file, index) => ({
         id: index,
-        src: `/assets/engineering-pics/${file}`,
+        src: `assets/engineering-pics/${file}`,
         title: path.parse(file).name.replace(/[-_]/g, ' '),
       }))
   : [];

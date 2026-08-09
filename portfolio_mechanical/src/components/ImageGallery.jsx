@@ -5,6 +5,13 @@ const formatTitle = (name) =>
     .replace(/[-_]/g, ' ')
     .replace(/\b\w/g, (c) => c.toUpperCase());
 
+const base = import.meta.env.BASE_URL;
+const getAssetUrl = (src) => {
+  if (!src) return src;
+  if (src.startsWith('http')) return src;
+  return src.startsWith('/') ? base + src.slice(1) : base + src;
+};
+
 export default function ImageGallery() {
   const [images, setImages] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -17,7 +24,7 @@ export default function ImageGallery() {
         // The predev/prebuild script produces /engineering-images.json from
         // /public/assets/engineering-pics/, so the gallery works without a
         // server-side directory listing.
-        const res = await fetch('/engineering-images.json');
+        const res = await fetch('engineering-images.json');
         if (!res.ok) throw new Error('manifest missing');
         const entries = await res.json();
         if (!cancelled) setImages(entries);
@@ -27,7 +34,7 @@ export default function ImageGallery() {
           '/public/assets/engineering-pics/*.{png,jpg,jpeg,webp,gif,PNG,JPG,JPEG,WEBP,GIF}',
           { eager: true, query: '?url', import: 'default' }
         );
-        const urls = Object.values(modules);
+        const urls = Object.values(modules).map(getAssetUrl);
         if (!cancelled) {
           setImages(
             urls.map((src, i) => {

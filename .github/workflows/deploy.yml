@@ -1,0 +1,111 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build Mechanical Portfolio
+        run: |
+          cd portfolio_mechanical
+          npm ci
+          npm run generate-images
+          BASE_PATH=/Arslan_portfolio/portfolio_mechanical/ npm run build
+
+      - name: Build Creative Portfolio
+        run: |
+          cd portfolio_creative
+          npm ci
+          BASE_PATH=/Arslan_portfolio/portfolio_creative/ npm run build
+
+      - name: Assemble site
+        run: |
+          mkdir -p _site/portfolio_mechanical _site/portfolio_creative
+          cp -r portfolio_mechanical/dist/* _site/portfolio_mechanical/
+          cp -r portfolio_creative/dist/* _site/portfolio_creative/
+          cat > _site/index.html <<'EOF'
+          <!doctype html>
+          <html lang="en">
+          <head>
+            <meta charset="UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+            <title>Muhammad Arslan — Portfolio</title>
+            <link rel="preconnect" href="https://fonts.googleapis.com" />
+            <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+            <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+            <style>
+              * { box-sizing: border-box; margin: 0; padding: 0; }
+              body {
+                font-family: 'Inter', system-ui, -apple-system, sans-serif;
+                background: #F8F9FA;
+                color: #212529;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                min-height: 100vh;
+                text-align: center;
+                padding: 2rem;
+              }
+              h1 { font-size: 2.75rem; margin-bottom: 0.5rem; letter-spacing: -0.04em; }
+              p { color: #6C757D; margin-bottom: 2rem; font-size: 1.1rem; }
+              .links { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; }
+              a {
+                display: inline-block;
+                padding: 0.9rem 1.4rem;
+                background: #212529;
+                color: #fff;
+                text-decoration: none;
+                border-radius: 8px;
+                font-weight: 600;
+                transition: transform 0.15s;
+              }
+              a:hover { transform: translateY(-2px); }
+            </style>
+          </head>
+          <body>
+            <h1>Muhammad Arslan</h1>
+            <p>Select a portfolio to view</p>
+            <div class="links">
+              <a href="./portfolio_mechanical/index.html">Mechanical Engineering & CAD</a>
+              <a href="./portfolio_creative/index.html">Video Editing & Creative Media</a>
+            </div>
+          </body>
+          </html>
+          EOF
+
+      - name: Upload to GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
